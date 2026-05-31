@@ -1,4 +1,4 @@
-module bugreward
+module ridechallenge
 
 go 1.26.3
 

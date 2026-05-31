@@ -3,27 +3,37 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Bug奖励管理平台</title>
+    <title>骑行挑战社区</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
     <div class="container">
         <header>
-            <h1>🐛 Bug奖励管理平台</h1>
+            <h1>🚴 骑行挑战社区</h1>
             <div class="tabs">
-                <button class="tab-btn active" data-tab="members">成员管理</button>
-                <button class="tab-btn" data-tab="bugs">Bug列表</button>
-                <button class="tab-btn" data-tab="submit">提交Bug</button>
-                <button class="tab-btn" data-tab="leaderboard">积分排行</button>
-                <button class="tab-btn" data-tab="stats">月度统计</button>
+                <button class="tab-btn active" data-tab="challenges">挑战管理</button>
+                <button class="tab-btn" data-tab="members">成员注册</button>
+                <button class="tab-btn" data-tab="signup">挑战报名</button>
+                <button class="tab-btn" data-tab="records">骑行记录</button>
+                <button class="tab-btn" data-tab="leaderboard">挑战排行</button>
+                <button class="tab-btn" data-tab="achieved">达成目标</button>
             </div>
         </header>
 
         <main>
-            <section id="members" class="tab-content active">
+            <section id="challenges" class="tab-content active">
                 <div class="section-header">
-                    <h2>测试成员管理</h2>
-                    <button class="btn btn-primary" onclick="showAddMemberModal()">+ 添加成员</button>
+                    <h2>月度挑战管理</h2>
+                    <button class="btn btn-primary" onclick="showAddChallengeModal()">+ 发起挑战</button>
+                </div>
+                <div class="challenges-grid" id="challengesGrid">
+                </div>
+            </section>
+
+            <section id="members" class="tab-content">
+                <div class="section-header">
+                    <h2>成员注册</h2>
+                    <button class="btn btn-primary" onclick="showAddMemberModal()">+ 注册成员</button>
                 </div>
                 <div class="table-container">
                     <table>
@@ -31,8 +41,8 @@
                             <tr>
                                 <th>ID</th>
                                 <th>昵称</th>
-                                <th>组别</th>
-                                <th>操作</th>
+                                <th>自行车类型</th>
+                                <th>注册时间</th>
                             </tr>
                         </thead>
                         <tbody id="membersTable">
@@ -41,15 +51,83 @@
                 </div>
             </section>
 
-            <section id="bugs" class="tab-content">
+            <section id="signup" class="tab-content">
                 <div class="section-header">
-                    <h2>Bug列表 & 审核</h2>
+                    <h2>挑战报名</h2>
+                </div>
+                <div class="form-container">
+                    <form id="signupForm">
+                        <div class="form-group">
+                            <label>选择挑战</label>
+                            <select id="signupChallengeSelect" required>
+                                <option value="">请选择挑战</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>选择成员</label>
+                            <select id="signupMemberSelect" required>
+                                <option value="">请选择成员</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">立即报名</button>
+                    </form>
+                </div>
+                <div class="section-header" style="margin-top: 30px;">
+                    <h3>已报名成员</h3>
+                    <select id="signupFilterChallenge" onchange="loadSignups()">
+                        <option value="">选择挑战查看报名</option>
+                    </select>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>成员</th>
+                                <th>自行车类型</th>
+                                <th>报名时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="signupsTable">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="records" class="tab-content">
+                <div class="section-header">
+                    <h2>记录骑行</h2>
+                </div>
+                <div class="form-container">
+                    <form id="recordForm">
+                        <div class="form-group">
+                            <label>选择成员</label>
+                            <select id="recordMemberSelect" required>
+                                <option value="">请选择成员</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>骑行日期</label>
+                            <input type="date" id="recordDate" required>
+                        </div>
+                        <div class="form-group">
+                            <label>骑行距离 (km)</label>
+                            <input type="number" id="recordDistance" step="0.1" min="0.1" placeholder="请输入骑行距离" required>
+                        </div>
+                        <div class="form-group">
+                            <label>路线描述</label>
+                            <textarea id="recordRoute" placeholder="请描述骑行路线（选填）"></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary">记录骑行</button>
+                    </form>
+                </div>
+                <div class="section-header" style="margin-top: 30px;">
+                    <h3>骑行记录列表</h3>
                     <div class="filters">
-                        <select id="statusFilter" onchange="loadBugs()">
-                            <option value="all">全部状态</option>
-                            <option value="pending">待审核</option>
-                            <option value="approved">已通过</option>
-                            <option value="rejected">已拒绝</option>
+                        <select id="recordFilterChallenge" onchange="loadRideRecords()">
+                            <option value="">全部挑战</option>
+                        </select>
+                        <select id="recordFilterMember" onchange="loadRideRecords()">
+                            <option value="">全部成员</option>
                         </select>
                     </div>
                 </div>
@@ -57,69 +135,38 @@
                     <table>
                         <thead>
                             <tr>
-                                <th>ID</th>
-                                <th>提交者</th>
-                                <th>Bug标题</th>
-                                <th>严重程度</th>
-                                <th>积分</th>
-                                <th>状态</th>
-                                <th>提交时间</th>
-                                <th>操作</th>
+                                <th>成员</th>
+                                <th>挑战月份</th>
+                                <th>骑行日期</th>
+                                <th>距离(km)</th>
+                                <th>路线描述</th>
+                                <th>记录时间</th>
                             </tr>
                         </thead>
-                        <tbody id="bugsTable">
+                        <tbody id="recordsTable">
                         </tbody>
                     </table>
                 </div>
             </section>
 
-            <section id="submit" class="tab-content">
-                <div class="section-header">
-                    <h2>提交Bug</h2>
-                </div>
-                <div class="form-container">
-                    <form id="bugForm">
-                        <div class="form-group">
-                            <label>提交者</label>
-                            <select id="submitterSelect" required>
-                                <option value="">请选择提交者</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label>Bug标题</label>
-                            <input type="text" id="bugTitle" placeholder="请输入Bug标题" required>
-                        </div>
-                        <div class="form-group">
-                            <label>严重程度</label>
-                            <select id="severitySelect" required>
-                                <option value="">请选择严重程度</option>
-                                <option value="P0">P0 - 20分（致命）</option>
-                                <option value="P1">P1 - 10分（严重）</option>
-                                <option value="P2">P2 - 5分（一般）</option>
-                                <option value="P3">P3 - 2分（轻微）</option>
-                            </select>
-                        </div>
-                        <button type="submit" class="btn btn-primary">提交Bug</button>
-                    </form>
-                </div>
-            </section>
-
             <section id="leaderboard" class="tab-content">
                 <div class="section-header">
-                    <h2>积分排行榜</h2>
+                    <h2>挑战排行榜</h2>
+                    <select id="leaderboardChallengeSelect" onchange="loadLeaderboard()">
+                        <option value="">请选择挑战</option>
+                    </select>
                 </div>
                 <div class="table-container">
                     <table>
                         <thead>
                             <tr>
                                 <th>排名</th>
-                                <th>昵称</th>
-                                <th>组别</th>
-                                <th>累计积分</th>
-                                <th>提交总数</th>
-                                <th>通过数</th>
-                                <th>通过率</th>
-                                <th>操作</th>
+                                <th>成员</th>
+                                <th>自行车类型</th>
+                                <th>累计里程(km)</th>
+                                <th>目标(km)</th>
+                                <th>完成进度</th>
+                                <th>骑行次数</th>
                             </tr>
                         </thead>
                         <tbody id="leaderboardTable">
@@ -128,58 +175,14 @@
                 </div>
             </section>
 
-            <section id="stats" class="tab-content">
+            <section id="achieved" class="tab-content">
                 <div class="section-header">
-                    <h2>本月各严重程度Bug数量统计</h2>
+                    <h2>已达成目标成员</h2>
+                    <select id="achievedChallengeSelect" onchange="loadAchieved()">
+                        <option value="">请选择挑战</option>
+                    </select>
                 </div>
-                <div class="stats-container">
-                    <div class="stat-card p0">
-                        <div class="stat-label">P0 致命</div>
-                        <div class="stat-value" id="statP0">0</div>
-                        <div class="stat-points">20分/个</div>
-                    </div>
-                    <div class="stat-card p1">
-                        <div class="stat-label">P1 严重</div>
-                        <div class="stat-value" id="statP1">0</div>
-                        <div class="stat-points">10分/个</div>
-                    </div>
-                    <div class="stat-card p2">
-                        <div class="stat-label">P2 一般</div>
-                        <div class="stat-value" id="statP2">0</div>
-                        <div class="stat-points">5分/个</div>
-                    </div>
-                    <div class="stat-card p3">
-                        <div class="stat-label">P3 轻微</div>
-                        <div class="stat-value" id="statP3">0</div>
-                        <div class="stat-points">2分/个</div>
-                    </div>
-                </div>
-            </section>
-
-            <section id="memberHistory" class="tab-content">
-                <div class="section-header">
-                    <h2>成员详情</h2>
-                    <button class="btn" onclick="showTab('leaderboard')">← 返回排行榜</button>
-                </div>
-                <div class="member-summary" id="memberSummary">
-                </div>
-                <h3>提交历史</h3>
-                <div class="table-container">
-                    <table>
-                        <thead>
-                            <tr>
-                                <th>ID</th>
-                                <th>Bug标题</th>
-                                <th>严重程度</th>
-                                <th>积分</th>
-                                <th>状态</th>
-                                <th>原因</th>
-                                <th>提交时间</th>
-                            </tr>
-                        </thead>
-                        <tbody id="memberHistoryTable">
-                        </tbody>
-                    </table>
+                <div id="achievedCards" class="achieved-cards">
                 </div>
             </section>
         </main>
@@ -188,40 +191,45 @@
     <div id="memberModal" class="modal">
         <div class="modal-content">
             <span class="close" onclick="closeModal('memberModal')">&times;</span>
-            <h3>添加成员</h3>
+            <h3>注册新成员</h3>
             <form id="memberForm">
                 <div class="form-group">
                     <label>昵称</label>
-                    <input type="text" id="memberName" placeholder="请输入昵称" required>
+                    <input type="text" id="memberNickname" placeholder="请输入昵称" required>
                 </div>
                 <div class="form-group">
-                    <label>组别</label>
-                    <input type="text" id="memberGroup" placeholder="请输入组别" required>
+                    <label>自行车类型</label>
+                    <select id="memberBikeType" required>
+                        <option value="">请选择自行车类型</option>
+                        <option value="公路">公路车</option>
+                        <option value="山地">山地车</option>
+                        <option value="城市">城市车</option>
+                        <option value="折叠">折叠车</option>
+                    </select>
                 </div>
-                <button type="submit" class="btn btn-primary">添加</button>
+                <button type="submit" class="btn btn-primary">注册</button>
             </form>
         </div>
     </div>
 
-    <div id="reviewModal" class="modal">
+    <div id="challengeModal" class="modal">
         <div class="modal-content">
-            <span class="close" onclick="closeModal('reviewModal')">&times;</span>
-            <h3>审核Bug</h3>
-            <p id="reviewBugTitle"></p>
-            <form id="reviewForm">
-                <input type="hidden" id="reviewBugId">
+            <span class="close" onclick="closeModal('challengeModal')">&times;</span>
+            <h3>发起月度挑战</h3>
+            <form id="challengeForm">
                 <div class="form-group">
-                    <label>审核结果</label>
-                    <select id="reviewStatus" required>
-                        <option value="approved">通过</option>
-                        <option value="rejected">拒绝</option>
-                    </select>
+                    <label>挑战月份</label>
+                    <input type="month" id="challengeMonth" required>
                 </div>
                 <div class="form-group">
-                    <label>原因（拒绝时必填）</label>
-                    <textarea id="reviewReason" placeholder="请输入原因"></textarea>
+                    <label>目标里程 (km)</label>
+                    <input type="number" id="challengeTargetKm" step="1" min="1" placeholder="例如：500" required>
                 </div>
-                <button type="submit" class="btn btn-primary">提交审核</button>
+                <div class="form-group">
+                    <label>报名截止日期</label>
+                    <input type="date" id="challengeDeadline" required>
+                </div>
+                <button type="submit" class="btn btn-primary">发起挑战</button>
             </form>
         </div>
     </div>

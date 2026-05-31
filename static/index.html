@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bug奖励管理平台</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🐛 Bug奖励管理平台</h1>
+            <div class="tabs">
+                <button class="tab-btn active" data-tab="members">成员管理</button>
+                <button class="tab-btn" data-tab="bugs">Bug列表</button>
+                <button class="tab-btn" data-tab="submit">提交Bug</button>
+                <button class="tab-btn" data-tab="leaderboard">积分排行</button>
+                <button class="tab-btn" data-tab="stats">月度统计</button>
+            </div>
+        </header>
+
+        <main>
+            <section id="members" class="tab-content active">
+                <div class="section-header">
+                    <h2>测试成员管理</h2>
+                    <button class="btn btn-primary" onclick="showAddMemberModal()">+ 添加成员</button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>昵称</th>
+                                <th>组别</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="membersTable">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="bugs" class="tab-content">
+                <div class="section-header">
+                    <h2>Bug列表 & 审核</h2>
+                    <div class="filters">
+                        <select id="statusFilter" onchange="loadBugs()">
+                            <option value="all">全部状态</option>
+                            <option value="pending">待审核</option>
+                            <option value="approved">已通过</option>
+                            <option value="rejected">已拒绝</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>提交者</th>
+                                <th>Bug标题</th>
+                                <th>严重程度</th>
+                                <th>积分</th>
+                                <th>状态</th>
+                                <th>提交时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="bugsTable">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="submit" class="tab-content">
+                <div class="section-header">
+                    <h2>提交Bug</h2>
+                </div>
+                <div class="form-container">
+                    <form id="bugForm">
+                        <div class="form-group">
+                            <label>提交者</label>
+                            <select id="submitterSelect" required>
+                                <option value="">请选择提交者</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Bug标题</label>
+                            <input type="text" id="bugTitle" placeholder="请输入Bug标题" required>
+                        </div>
+                        <div class="form-group">
+                            <label>严重程度</label>
+                            <select id="severitySelect" required>
+                                <option value="">请选择严重程度</option>
+                                <option value="P0">P0 - 20分（致命）</option>
+                                <option value="P1">P1 - 10分（严重）</option>
+                                <option value="P2">P2 - 5分（一般）</option>
+                                <option value="P3">P3 - 2分（轻微）</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">提交Bug</button>
+                    </form>
+                </div>
+            </section>
+
+            <section id="leaderboard" class="tab-content">
+                <div class="section-header">
+                    <h2>积分排行榜</h2>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>排名</th>
+                                <th>昵称</th>
+                                <th>组别</th>
+                                <th>累计积分</th>
+                                <th>提交总数</th>
+                                <th>通过数</th>
+                                <th>通过率</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="leaderboardTable">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section id="stats" class="tab-content">
+                <div class="section-header">
+                    <h2>本月各严重程度Bug数量统计</h2>
+                </div>
+                <div class="stats-container">
+                    <div class="stat-card p0">
+                        <div class="stat-label">P0 致命</div>
+                        <div class="stat-value" id="statP0">0</div>
+                        <div class="stat-points">20分/个</div>
+                    </div>
+                    <div class="stat-card p1">
+                        <div class="stat-label">P1 严重</div>
+                        <div class="stat-value" id="statP1">0</div>
+                        <div class="stat-points">10分/个</div>
+                    </div>
+                    <div class="stat-card p2">
+                        <div class="stat-label">P2 一般</div>
+                        <div class="stat-value" id="statP2">0</div>
+                        <div class="stat-points">5分/个</div>
+                    </div>
+                    <div class="stat-card p3">
+                        <div class="stat-label">P3 轻微</div>
+                        <div class="stat-value" id="statP3">0</div>
+                        <div class="stat-points">2分/个</div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="memberHistory" class="tab-content">
+                <div class="section-header">
+                    <h2>成员详情</h2>
+                    <button class="btn" onclick="showTab('leaderboard')">← 返回排行榜</button>
+                </div>
+                <div class="member-summary" id="memberSummary">
+                </div>
+                <h3>提交历史</h3>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Bug标题</th>
+                                <th>严重程度</th>
+                                <th>积分</th>
+                                <th>状态</th>
+                                <th>原因</th>
+                                <th>提交时间</th>
+                            </tr>
+                        </thead>
+                        <tbody id="memberHistoryTable">
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <div id="memberModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('memberModal')">&times;</span>
+            <h3>添加成员</h3>
+            <form id="memberForm">
+                <div class="form-group">
+                    <label>昵称</label>
+                    <input type="text" id="memberName" placeholder="请输入昵称" required>
+                </div>
+                <div class="form-group">
+                    <label>组别</label>
+                    <input type="text" id="memberGroup" placeholder="请输入组别" required>
+                </div>
+                <button type="submit" class="btn btn-primary">添加</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="reviewModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal('reviewModal')">&times;</span>
+            <h3>审核Bug</h3>
+            <p id="reviewBugTitle"></p>
+            <form id="reviewForm">
+                <input type="hidden" id="reviewBugId">
+                <div class="form-group">
+                    <label>审核结果</label>
+                    <select id="reviewStatus" required>
+                        <option value="approved">通过</option>
+                        <option value="rejected">拒绝</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>原因（拒绝时必填）</label>
+                    <textarea id="reviewReason" placeholder="请输入原因"></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary">提交审核</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>
